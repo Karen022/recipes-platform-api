@@ -15,8 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
             $table->foreignId('ingredient_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('unit_id')->nullable()->constrained()->nullOnDelete();
             $table->decimal('quantity',8, 2)->nullable();
+            $table->string('notes')->nullable();
             $table->timestamps();
             $table->unique(['recipe_id', 'ingredient_id', 'unit_id']);
         });

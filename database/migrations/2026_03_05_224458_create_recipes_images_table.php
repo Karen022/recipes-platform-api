@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('steps', function (Blueprint $table) {
+        Schema::create('recipes_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
-            $table->integer('step_number');
-            $table->text('instruction');
+            $table->string('path');
+            $table->boolean('is_main')->default(false);
             $table->timestamps();
-            $table->unique(['recipe_id', 'step_number']);
         });
     }
 
@@ -26,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('steps');
+        Schema::dropIfExists('recipes_images');
     }
 };

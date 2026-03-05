@@ -14,14 +14,15 @@ return new class extends Migration
         Schema::create('recipes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
+            $table->integer('servings')->nullable();
             $table->integer('prep_time')->nullable();
             $table->integer('cook_time')->nullable();
-            $table->integer('servings')->nullable();
             $table->enum('difficulty', ['easy', 'medium', 'hard'])->default('medium');
+            $table->boolean('is_featured')->default(false);
+            $table->timestamp('published_at')->nullable();
             $table->timestamps();
         });
     }

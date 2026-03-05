@@ -14,10 +14,11 @@ return new class extends Migration
         Schema::create('blog_posts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->string('slug')->unique();
             $table->text('content');
+            $table->string('image_path')->nullable();
+            $table->boolean('is_featured')->default('false');
             $table->text('excerpt')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
