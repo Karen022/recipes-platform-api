@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('recipe_ingredients', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('ingredient_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
+            $table->decimal('quantity',8, 2)->nullable();
             $table->timestamps();
+            $table->unique(['recipe_id', 'ingredient_id', 'unit_id']);
         });
     }
 

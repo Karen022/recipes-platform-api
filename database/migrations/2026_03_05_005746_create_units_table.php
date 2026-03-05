@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('units', function (Blueprint $table) {
             $table->id();
+            $table->string('name')->unique();
+            $table->string('abreviation', 10)->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

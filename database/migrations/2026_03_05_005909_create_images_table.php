@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('images', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('recipe_id')->constrained()->cascadeOnDelete();
+            $table->enum('type', ['cover', 'step', 'gallery'])->default('gallery');
+            $table->string('path');
             $table->timestamps();
         });
     }
