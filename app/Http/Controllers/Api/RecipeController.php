@@ -87,9 +87,20 @@ class RecipeController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($slug)
     {
-        //
+        $recipe = Recipe::where('slug', $slug)
+            ->with([
+                'author',
+                'ingredients.ingredient',
+                'ingredients.unit',
+                'steps',
+                'images',
+                'categories',
+                'comments'
+        ])->firstOrFail();
+        
+        return response()->json($recipe);
     }
 
     /**
