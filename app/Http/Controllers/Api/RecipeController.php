@@ -108,7 +108,39 @@ class RecipeController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $recipe = Recipe::firstOrFail($id);
+        
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'serving' => 'required|integer',
+            'prep_time' => 'required|integer',
+            'cook_time' => 'required|integer',
+            'difficulty' => 'required|string',
+            'categories' => 'array',
+        ]);
+
+        DB::transaction(function() use ($recipe ,$validated){
+            $recipe->update([
+                'title' => $validated['title'],
+                'slug' => Str::slug($validated['title']),
+                'description' => $validated['description'] ?? null,
+                'servings' => $validated['servings'],
+                'prep_time' => $validated['prep_time'],
+                'cook_time' => $validated['cook_time'],
+                'difficulty' => $validated['difficulty']
+            ]);
+
+            if(isset($validated['categories'])) {
+                $recipe->categories()->sync($validated['categories']);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Recipe update successfully'
+        ]);
+
+
     }
 
     /**
@@ -116,6 +148,12 @@ class RecipeController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $recipe = Recipe::firstOrFail($id);
+
+        $recipe->delete();
+
+        return response()->json([
+            'message' => 'Recipe deleted successfully'
+        ]);
     }
 }
