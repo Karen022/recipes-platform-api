@@ -15,9 +15,35 @@ class RecipeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $query = Recipe::query();
+
+        // Buscar por titulo
+        if ($request->filled('search')) {
+            $query->where('title', 'like', value: '%' . $request->search . '%');
+        }
+
+        // Filtrar por categoria
+        if ($request->filled('category')) {
+            $query->whereHas('categories', function($q) use ($request) {
+                $q->where('categories.id', $request->category);
+            });
+        }
+
+        // Ordenamiento
+        if ($request->sort === 'latest') {
+            $query->latest();
+        }
+
+        $recipes = $query
+            ->with([
+                'author',
+                'images',
+                'categories'
+        ])->paginate(10);
+
+        return response()->json($recipes);
     }
 
     /**
