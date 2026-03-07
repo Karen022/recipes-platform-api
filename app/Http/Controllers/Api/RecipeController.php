@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Recipe;
 use App\Models\RecipeIngredient;
 use App\Models\RecipeStep;
+use App\Http\Resources\RecipeResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ class RecipeController extends Controller
                 'categories'
         ])->paginate(10);
 
-        return response()->json($recipes);
+        return RecipeResource::collection($recipes);
     }
 
     /**
@@ -126,7 +127,7 @@ class RecipeController extends Controller
                 'comments'
         ])->firstOrFail();
         
-        return response()->json($recipe);
+        return new RecipeResource($recipe);
     }
 
     /**
