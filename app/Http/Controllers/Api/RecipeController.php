@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Recipe;
+use App\Models\RecipeIngredient;
+use App\Models\RecipeStep;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class RecipeController extends Controller
 {
@@ -20,7 +25,63 @@ class RecipeController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'serving' => 'required|integer',
+            'prep_time' => 'required|integer',
+            'cook_time' => 'required|integer',
+            'difficulty' => 'required|string',
+
+            'categories' => 'array',
+
+            'ingredients' => 'required|array',
+            'ingredients.*.ingredient_id' => 'required|exists:ingredients,id',
+            'ingredients.*.unit_id' => 'required|existis:unit,id',
+            'ingredients.*.quantity' => 'required|numeric',
+
+            'steps' => 'required|array',
+            'steps.*.step_number' => 'required|integer',
+            'steps.*.instruction' => 'required|string',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $recipe = Recipe::create([
+                'user_id' => auth()->id(),
+                'title' => $validated['title'],
+                'slug' => Str::slug($validated['title']),
+                'description' => $validated['description'] ?? null,
+                'servings' => $validated['servings'],
+                'prep_time' => $validated['prep_time'],
+                'cook_time' => $validated['cook_time'],
+                'difficulty' => $validated['difficulty']
+            ]);
+
+            if(isset($validated['categories'])) {
+                $recipe->categories()->sync($validated['categories']);
+            }
+
+            foreach($validated['ingredients'] as $ingredient){
+                RecipeIngredient::create([
+                    'recipe_id' => $recipe->id,
+                    'ingredient_id' => $ingredient['ingredient_id'],
+                    'unit_id' => $ingredient['unit_id'],
+                    'quantity' => $ingredient['quantity']
+                ]);
+            }
+
+            foreach($validated['steps'] as $step) {
+                RecipeStep::create([
+                    'recipe_id' => $recipe->id,
+                    'step_number' => $step['step_number'],
+                    'step_instruction' => $step['instruction']
+                ]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Recipe created successfully'
+        ], 201);
     }
 
     /**
