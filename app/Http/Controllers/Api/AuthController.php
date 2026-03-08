@@ -13,16 +13,16 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'required|string|email|unique:users',
             'password' => 'required|string|min:8|confirmed'
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password']
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password) 
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -40,17 +40,19 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        $user = User::where('email', $request->email)->first;
+        $user = User::where('email', $request->email)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            throw ValidationException::withMessages([
-                'eamil' => ['Invalid Credentials']
-            ]);
+            
+            return response()->json([
+                'message' => 'Credenciales incorrectas'
+            ], 401);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
+            'message' => 'Login successfully',
             'user' => $user,
             'token' => $token
         ]);
